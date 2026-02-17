@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Restaurant Menu</title>
+</head>
+<body>
+    <h1>Restaurant Menu</h1>
+    <ul id="menuList"></ul>
+
+    <h2>Place an Order</h2>
+    <input type="text" id="item" placeholder="Item Name">
+    <input type="number" id="quantity" placeholder="Quantity">
+    <button onclick="placeOrder()">Order</button>
+
+    <h2>Orders</h2>
+    <ul id="ordersList"></ul>
+
+    <script>
+        const menuUrl = '/api/menu';
+        const orderUrl = '/api/order';
+        const ordersUrl = '/api/orders';
+
+        // Load menu
+        fetch(menuUrl)
+            .then(res => res.json())
+            .then(menu => {
+                const list = document.getElementById('menuList');
+                menu.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    list.appendChild(li);
+                });
+            });
+
+        // Place order
+        function placeOrder() {
+            const item = document.getElementById('item').value;
+            const quantity = parseInt(document.getElementById('quantity').value);
+            fetch(orderUrl, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({item, quantity})
+            })
+            .then(res => res.text())
+            .then(msg => {
+                alert(msg);
+                loadOrders();
+            });
+        }
+
+        // Load orders
+        function loadOrders() {
+            fetch(ordersUrl)
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById('ordersList');
+                list.innerHTML = '';
+                data.forEach(o => {
+                    const li = document.createElement('li');
+                    li.textContent = `${o.item} - ${o.quantity}`;
+                    list.appendChild(li);
+                });
+            });
+        }
+
+        loadOrders();
+    </script>
+</body>
+</html>
+
